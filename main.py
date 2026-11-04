@@ -1,72 +1,78 @@
-import sys
+"""Main CLI entry point for UpTru 2.0.
+
+Runs the full pipeline for a sample business: discovery & routing, pitch
+pack (audit, ads, website, outreach, trust), and a PDF report. Works offline
+with local baselines; Meta AI enriches every stage when MODEL_API_KEY is set.
+"""
+
 import os
-import time
 
-print("[Startup] Loading UpTru Engine modules...", flush=True)
+from core.meta_client import MetaClient
+from core.orchestrator import LocalBusinessDiscoveryOrchestrator
 
-try:
-    from core.scraper import LeadDiscoveryEngine
-    print("[Startup] Scraper loaded successfully.", flush=True)
-except Exception as e:
-    print(f"[Import Error - Scraper]: {e}", flush=True)
 
-try:
-    from core.generator import MetaAIGenerator
-    print("[Startup] Generator loaded successfully.", flush=True)
-except Exception as e:
-    print(f"[Import Error - Generator]: {e}", flush=True)
-
-try:
-    from core.deployer import SiteDeployer
-    print("[Startup] Deployer loaded successfully.", flush=True)
-except Exception as e:
-    print(f"[Import Error - Deployer]: {e}", flush=True)
-
-def run_uptru_pipeline():
+def run_cli():
     print("==================================================")
-    print("      UPTRU AUTONOMOUS B2B AGENCY ENGINE          ")
-    print("==================================================", flush=True)
-    
-    start_time = time.time()
+    print("   UPTRU 2.0 — Autonomous B2B Commercial OS")
+    print("==================================================")
 
-    # Step 1: Discover High-Priority Leads
-    print("\n[Phase 1] Running Lead Discovery Engine...", flush=True)
-    scraper = LeadDiscoveryEngine()
-    targets = scraper.get_high_priority_targets()
+    client = MetaClient()
+    print("Meta AI: %s" % ("online (%s)" % client.model if client.is_configured
+                            else "offline — local baselines"))
+    orchestrator = LocalBusinessDiscoveryOrchestrator(client=client)
 
-    if not targets:
-        print("[Info] No target leads found requiring a digital footprint.", flush=True)
+    # Sample test business profile (Daveyton, Gauteng)
+    sample_business = {
+        "name": "Kasi Touch Auto Repairs",
+        "category": "Automotive & Panel Beating",
+        "location": "Daveyton, Gauteng, South Africa",
+        "website": None,  # Track A: No website (Greenfield)
+        "phone": "+27 82 555 0117",
+    }
+
+    print("\n[+] Discovery & routing for: %s..." % sample_business["name"])
+    try:
+        result = orchestrator.discover_and_route(sample_business)
+    except Exception as exc:
+        print("    [!] Discovery failed: %s" % exc)
         return
+    print("    - Track Assigned: %s" % result["track_assigned"])
+    print("    - Has Website: %s" % result["has_website"])
+    print("    - ZAR Tiers: %s" % ", ".join(result["zar_pricing_tiers"]))
 
-    # Step 2: Initialize Generator & Deployer
-    generator = MetaAIGenerator()
-    deployer = SiteDeployer()
+    print("\n[+] Full pitch pack (audit, ads, website, outreach, trust)...")
+    try:
+        from server import validate_lead_pipeline, validate_pitch_pdf
 
-    print(f"\n[Phase 2] Processing {len(targets)} target businesses through AI & Self-Correction Loop...", flush=True)
+        ok, pack, status = validate_lead_pipeline({
+            "lead": {"name": sample_business["name"],
+                     "category": sample_business["category"],
+                     "location": sample_business["location"],
+                     "phone": sample_business["phone"]},
+            "monthly_budget_zar": 600,
+        })
+        if not ok:
+            print("    [!] Pack failed (%s): %s" % (status, pack))
+            return
+        site = pack["website"]["deployed_path"] or pack["website"]["public_url"]
+        print("    - Trust: %s/100 (%s)" % (pack["trust"]["trust_score"],
+                                            pack["trust"]["risk_level"]))
+        print("    - Reach: %s-%s people, %s-%s chats" % (
+            pack["reach"]["reach_low"], pack["reach"]["reach_high"],
+            pack["reach"]["whatsapp_chats_low"],
+            pack["reach"]["whatsapp_chats_high"]))
+        print("    - Website: %s" % site)
+        ok, pdf, _ = validate_pitch_pdf(pack)
+        if ok and site:
+            pdf_path = os.path.join(os.path.dirname(site), pdf["filename"])
+            with open(pdf_path, "wb") as f:
+                f.write(pdf["pdf_bytes"])
+            print("    - PDF: %s (%d bytes)" % (pdf_path, len(pdf["pdf_bytes"])))
+    except Exception as exc:
+        print("    [!] Pack stage skipped: %s" % exc)
+        return
+    print("\n[+] Pipeline execution verified successfully.")
 
-    successful_deployments = 0
-
-    for lead in targets:
-        name = lead.get("name")
-        print(f"\n--------------------------------------------------", flush=True)
-        print(f"Processing Target: {name} ({lead.get('category')})", flush=True)
-        print(f"--------------------------------------------------", flush=True)
-
-        # Generate & Validate HTML
-        html_code = generator.generate_with_self_correction(lead)
-
-        # Deploy Website
-        file_path = deployer.deploy_site(name, html_code)
-
-        if file_path:
-            successful_deployments += 1
-
-    elapsed = time.time() - start_time
-    print("\n==================================================", flush=True)
-    print(f"[Pipeline Complete] Successfully processed {successful_deployments}/{len(targets)} leads.", flush=True)
-    print(f"Total Execution Time: {elapsed:.2f} seconds.", flush=True)
-    print(f"Generated sites are saved in the 'generated_sites/' directory.", flush=True)
-    print("==================================================", flush=True)
 
 if __name__ == "__main__":
-    run_uptru_pipeline() 
+    run_cli()

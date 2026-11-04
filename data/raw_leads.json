@@ -22,5 +22,45 @@
         "has_website": false,
         "website_url": null,
         "phone": "+27 11 555 0188"
+    },
+    {
+        "name": "Kasi Touch Auto Repairs",
+        "category": "Automotive Repair",
+        "location": "Daveyton, Gauteng",
+        "has_website": false,
+        "website_url": null,
+        "phone": "+27 82 555 0117"
+    },
+    {
+        "name": "Benoni Braids & Beauty",
+        "category": "Beauty & Hair",
+        "location": "Benoni Central",
+        "has_website": false,
+        "website_url": null,
+        "phone": "+27 73 555 0163"
+    },
+    {
+        "name": "Etwatwa Eats Shisanyama",
+        "category": "Food & Restaurant",
+        "location": "Etwatwa, Benoni",
+        "has_website": true,
+        "website_url": "https://etwatwa-eats-example.co.za",
+        "phone": "+27 11 555 0129"
+    },
+    {
+        "name": "Daveyton Mobile Clinic",
+        "category": "Health Services",
+        "location": "Daveyton, Benoni",
+        "has_website": false,
+        "website_url": null,
+        "phone": "+27 60 555 0155"
+    },
+    {
+        "name": "Chris Hani Plumbing Works",
+        "category": "Home Services",
+        "location": "Daveyton, Gauteng",
+        "has_website": false,
+        "website_url": null,
+        "phone": "+27 79 555 0171"
     }
 ]

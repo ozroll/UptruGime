@@ -1,12 +1,54 @@
-# Sensitive Configuration & API Keys
+.web
+*.py[cod]
+assets/external/
+# Sensitive Configuration & API Keys (never commit real values)
 config.json
 .env
+.env.local
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
 
 # Local logs and runtime data
 logs/
-__pycache__/
-*.pyc
+*.log
+*.db
+.states
+osm_cache/
+data/osm_cache/
+data/osm_cache.json
+data/intake_requests.json
+generated_sites/*/node_modules/
 
-# OS generated files
-Thumbs.db
+# Frontend / build outputs
+node_modules/
+dist/
+build/
+.next/
+.web/
+reflex.lock/
+
+# OS junk
 .DS_Store
+Thumbs.db
+desktop.ini
+
+# Test-run droppings (tempfile may resolve inside the workspace)
+tmp*.mp3
+tmp*.wav
+
+# Editor / tooling
+.muse/
+.vscode/
+.idea/
+*.swp
+*~

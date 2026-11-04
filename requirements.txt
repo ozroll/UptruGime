@@ -1,5 +1,17 @@
-requests==2.31.0 
-beautifulsoup4==4.12.2 
-SpeechRecognition==3.10.0 
-pyttsx3==2.90 
+# UpTru 2.0 — core runtime (offline-capable)
+requests==2.31.0
+beautifulsoup4==4.12.2
+pyttsx3==2.90
 
+# Dashboard server: Starlette + Granian (ships with the project venv via reflex,
+# so `python server.py` works with no extra install). Uvicorn is the documented
+# fallback runner (server.py tries granian -> uvicorn -> stdlib).
+starlette>=1.0
+granian>=2.0
+uvicorn[standard]>=0.29
+
+# Optional dashboard frameworks (already in venv)
+reflex==0.10.1
+
+# Tests run on stdlib unittest: python -m unittest discover -s tests
+#   pytest>=8.0  (optional, for environments with network installs)

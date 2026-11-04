@@ -1,0 +1,676 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UPTRU 2.0 — Growth Console</title>
+<style>
+/* Self-contained: system font stacks only, no webfont fetch (works offline). */
+:root{
+  --bg:#0A0E1A; --panel:#10162B; --panel2:#151D36; --inset:#0B1022;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+  --text:#F1F5F9; --dim:#A8B3C7; --faint:#5F6B85;
+  --amber:#F59E0B; --amber-ink:#0A0E1A; --green:#10B981; --red:#F87171; --teal:#2DD4BF; --blue:#38BDF8; --cyan:#00D4FF; --purple:#8B5CF6;
+  --sans:"Space Grotesk","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,"SF Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(rgba(0,212,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,.05) 1px,transparent 1px);
+  background-size:32px 32px}
+::selection{background:var(--amber);color:var(--amber-ink)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+/* ---- top bar ---- */
+.topbar{border-bottom:1px solid var(--line);background:var(--panel)}
+.strip{height:4px;background:linear-gradient(90deg,#00D4FF 0 30%,#8B5CF6 50%,#10B981 70%,#F59E0B 100%);box-shadow:0 0 18px rgba(0,212,255,.45)}
+.pipe{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px 0 2px;font-weight:700;letter-spacing:.25em;font-size:15px}
+.pipe .pa{color:var(--cyan);animation:blink 1.6s ease-in-out infinite}
+.demobanner{margin:10px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-align:center;color:var(--amber);background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);border-radius:8px;padding:7px 12px}
+.topbar-in{display:flex;align-items:center;gap:18px;padding:14px 0}
+.brand{display:flex;align-items:baseline;gap:8px}
+.brand b{font-size:20px;letter-spacing:.14em;text-shadow:0 0 18px rgba(0,212,255,.5)}
+.brand sup{color:var(--amber);font-family:var(--mono);font-size:12px;letter-spacing:.08em}
+.brand span{color:var(--faint);font-size:12px}
+.leds{margin-left:auto;display:flex;align-items:center;gap:16px;font-family:var(--mono);font-size:11px;color:var(--dim)}
+.led{display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.dot.dim{background:var(--faint)}
+#clock{color:var(--faint)}
+/* ---- tabs ---- */
+.tabs{display:flex;gap:6px;padding:14px 0 0}
+.tab{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--dim);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:8px 8px 0 0;padding:10px 18px;cursor:pointer}
+.tab .n{color:var(--faint);margin-right:8px}
+.tab.active{color:var(--text);background:var(--panel);border-color:var(--line);position:relative}
+.tab.active::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:var(--amber)}
+.tab:hover{color:var(--text)}
+.panel{display:none;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--panel);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:22px;margin-bottom:26px;box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 24px rgba(0,212,255,.06)}
+.panel.active{display:block}
+/* ---- forms ---- */
+label{display:block;font-size:12px;color:var(--dim);margin:0 0 5px}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--inset);border:1px solid var(--line2);border-radius:6px;color:var(--text);font-size:13px;padding:9px 11px;outline:none;font-family:var(--sans)}
+input[type=file]{width:100%;font-size:12px;color:var(--dim);padding:8px 0}
+input:focus,select:focus,textarea:focus{border-color:var(--amber)}
+textarea{font-family:var(--mono);font-size:12px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--amber)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:6px;font-size:13px;font-weight:600;padding:10px 16px;cursor:pointer;border:1px solid transparent;text-decoration:none}
+.btn-p{background:var(--amber);color:var(--amber-ink);box-shadow:0 0 16px rgba(245,158,11,.35)}
+.btn-p:hover{background:#fbbf24;box-shadow:0 0 22px rgba(245,158,11,.5)}
+.btn-g{background:transparent;color:var(--text);border-color:var(--line2)}
+.btn-g:hover{border-color:var(--amber);color:var(--amber)}
+.btn-s{padding:6px 11px;font-size:12px;font-weight:500}
+.btn:disabled{opacity:.5;cursor:default}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+/* ---- radar layout ---- */
+.radar-grid{display:grid;grid-template-columns:330px 1fr;gap:22px}
+@media(max-width:900px){.radar-grid{grid-template-columns:1fr}}
+.deck{border-right:1px solid var(--line);padding-right:22px}
+@media(max-width:900px){.deck{border-right:none;padding-right:0;border-bottom:1px solid var(--line);padding-bottom:20px}}
+.deck section{margin-bottom:20px}
+.deck h3,.psect-t{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--text);margin:0 0 12px}
+.deck h3 .n,.psect-t .n{color:var(--amber);margin-right:8px}
+.frow{margin-bottom:12px}
+.radiopills{display:flex;gap:6px}
+.radiopills label{flex:1;margin:0;cursor:pointer}
+.radiopills input{position:absolute;opacity:0;pointer-events:none}
+.radiopills span{display:block;text-align:center;font-size:12px;padding:8px 4px;border:1px solid var(--line2);border-radius:16px;color:var(--dim)}
+.radiopills input:checked+span{border-color:var(--amber);color:var(--amber);background:rgba(255,178,36,.08)}
+.radiusline{display:flex;align-items:center;gap:10px}
+.radiusline output{font-family:var(--mono);font-size:13px;color:var(--amber);min-width:58px;text-align:right}
+/* scope */
+.scope{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.scope-ring{width:92px;height:92px;border-radius:50%;position:relative;flex:none;border:1px solid var(--line2);
+  background:repeating-radial-gradient(circle at 50% 50%,transparent 0 13px,rgba(255,178,36,.10) 13px 14px)}
+.scope-ring::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(255,178,36,.55),transparent 22%);
+  animation:sweep 3.6s linear infinite}
+.scope-ring::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2px;border-radius:50%;background:var(--amber)}
+@keyframes sweep{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.scope-ring::before,.pipe .pa{animation:none}}
+.scope p{margin:0;font-size:12px;color:var(--dim)}
+.scope p b{color:var(--text);font-family:var(--mono)}
+/* stat strip */
+.stats{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.stat{flex:1;padding:10px 14px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:none}
+.stat b{display:block;font-family:var(--mono);font-size:20px;font-weight:600}
+.stat span{font-size:11px;color:var(--faint)}
+.stat.hot b{color:var(--amber)}
+.stat.ok b{color:var(--green)}
+.stat:nth-child(1) b{color:var(--blue)}
+.stat:nth-child(3) b{color:var(--red)}
+/* lead rows */
+.lead{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px;background:var(--panel2);transition:border-color .15s}
+.lead:hover{border-color:var(--cyan)}
+.lead-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lead-top h4{margin:0;font-size:15px}
+.lead-meta{font-size:12px;color:var(--dim);margin:4px 0 10px}
+.chip{font-family:var(--mono);font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--line2);color:var(--dim);white-space:nowrap}
+.chip.a{border-color:var(--amber);color:var(--amber)}
+.chip.b{border-color:var(--green);color:var(--green)}
+.chip.bad{border-color:var(--red);color:var(--red)}
+.chip.ok{border-color:var(--green);color:var(--green)}
+.lead-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.score{flex:1;min-width:120px;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.score i{display:block;height:100%;background:var(--amber)}
+.empty{border:1px dashed var(--line2);border-radius:10px;padding:26px;text-align:center;color:var(--faint);font-size:13px}
+/* ---- pitch deck ---- */
+.pitchctl{display:grid;grid-template-columns:1fr 140px auto auto;gap:10px;align-items:end;margin-bottom:6px}
+@media(max-width:700px){.pitchctl{grid-template-columns:1fr}}
+.psect{padding:18px 0;border-top:1px solid var(--line)}
+.psect:first-of-type{border-top:none}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.kv div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12px}
+.kv b{display:block;font-family:var(--mono);font-size:14px;margin-top:2px}
+.kv span{color:var(--faint);font-size:11px}
+pre.msg{background:var(--inset);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--mono);font-size:12px;white-space:pre-wrap;margin:8px 0;color:var(--text)}
+ul.tight{margin:8px 0;padding-left:20px}
+ul.tight li{margin:5px 0;color:var(--dim)}
+ul.tight li b{color:var(--text);font-weight:600}
+ul.tight.red li{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 12px;list-style:none;margin-left:-20px;color:#7f1d1d}
+ul.tight.green li{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:8px 12px;list-style:none;margin-left:-20px;color:#065f46}
+ul.tight.blue li{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 12px;list-style:none;margin-left:-20px;color:#1e40af}
+.tier.hot{border:2px solid var(--amber);box-shadow:0 6px 18px rgba(217,119,6,.18)}
+.tier .pop{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;background:var(--amber);color:var(--amber-ink);border-radius:4px;padding:2px 8px;margin-bottom:6px}
+iframe.preview{width:100%;height:380px;background:#fff;border:1px solid var(--line2);border-radius:10px}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:700px){.tiers{grid-template-columns:1fr}}
+.tier{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel2)}
+.tier b{font-size:13px}
+.tier .price{font-family:var(--mono);font-size:18px;color:var(--amber);margin:4px 0 8px}
+.tier ul{margin:0;padding-left:16px;font-size:12px;color:var(--dim)}
+.tier li{margin:3px 0}
+/* ad mockup */
+.mocknote{font-family:var(--mono);font-size:11px;color:var(--faint);margin:0 0 10px}
+@keyframes blink{50%{opacity:.35}}
+.admock{max-width:390px;background:#fff;color:#1c1e21;border-radius:12px;overflow:hidden;font-size:13px}
+.admock .ah{display:flex;gap:10px;align-items:center;padding:12px 14px 8px}
+.avatar{width:38px;height:38px;border-radius:8px;background:#111;color:var(--amber);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.admock .an{font-weight:600;font-size:13px}
+.admock .as{font-size:11px;color:#65676b}
+.admock .at{padding:2px 14px 10px}
+.admock{border:1px solid var(--line)}
+.admock .ai{background:#141414;color:#fff;text-align:center;overflow:hidden}
+.admock .ai img{width:100%;height:230px;object-fit:cover;display:block}
+.admock .ai .cap{padding:22px 18px 24px}
+.admock .ai b{display:block;font-size:19px;line-height:1.3}
+.admock .ai span{display:inline-block;margin-top:10px;font-size:10px;letter-spacing:.12em;color:#fbbf24;border:1px solid #fbbf24;border-radius:4px;padding:3px 8px}
+.admock .af{padding:10px 14px 14px}
+.admock .cta{display:block;text-align:center;background:var(--amber);color:var(--amber-ink);font-weight:700;border-radius:6px;padding:9px;margin-top:10px}
+.admock .ai[class*="sc-"]{min-height:230px;display:flex;align-items:center;justify-content:center;position:relative}
+.admock .ai[class*="sc-"]::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 12px,transparent 12px 24px)}
+.admock .sc-food{background:linear-gradient(140deg,#b45309,#7c2d12)}
+.admock .sc-auto{background:linear-gradient(140deg,#0e7490,#164e63)}
+.admock .sc-beauty{background:linear-gradient(140deg,#be185d,#831843)}
+.admock .sc-health{background:linear-gradient(140deg,#15803d,#14532d)}
+.admock .sc-home{background:linear-gradient(140deg,#1d4ed8,#1e3a8a)}
+.admock .sc-gen{background:linear-gradient(140deg,#4d7c0f,#365314)}
+.admock .ai .cap{position:relative}
+.adgrid{display:grid;grid-template-columns:390px 1fr;gap:22px;align-items:start}
+@media(max-width:900px){.adgrid{grid-template-columns:1fr}}
+.rbar{margin:10px 0}
+.rbar .rl{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:4px}
+.rbar .rl b{font-family:var(--mono);color:var(--text)}
+.rtrack{height:8px;background:var(--inset);border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.rtrack i{display:block;height:100%;background:var(--amber)}
+.fine{font-size:11px;color:var(--faint)}
+/* ---- trust ---- */
+.trustgrid{display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:start}
+@media(max-width:700px){.trustgrid{grid-template-columns:1fr}}
+.gauge{text-align:center}
+.gauge .gv{font-family:var(--mono);font-size:34px;font-weight:600}
+.gauge .gr{font-size:12px;color:var(--dim)}
+table.find{width:100%;border-collapse:collapse;font-size:12px}
+table.find th{text-align:left;font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:500;padding:8px;border-bottom:1px solid var(--line2)}
+table.find td{padding:8px;border-bottom:1px solid var(--line);color:var(--dim);vertical-align:top}
+table.find td:first-child{font-family:var(--mono);color:var(--text);white-space:nowrap}
+/* toast + footer */
+#toast{position:fixed;right:18px;bottom:18px;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:10px 16px;font-family:var(--mono);font-size:12px;display:none;max-width:360px}
+#toast.show{display:block}
+#toast.err{border-color:var(--red);color:var(--red)}
+footer{color:var(--faint);font-size:11px;font-family:var(--mono);padding:0 0 26px}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap topbar-in">
+  <div class="brand"><b>UPTRU</b><sup>2.0</sup><span>Autonomous Growth Console</span></div>
+  <div class="leds">
+    <span class="led"><i class="dot"></i>LOCAL ENGINE</span>
+    <span class="led"><i class="dot dim" id="aiDot"></i>META AI</span>
+    <span id="clock">--:--</span>
+  </div>
+</div></header>
+<div class="strip"></div>
+<div class="wrap"><div class="pipe" aria-hidden="true"><span style="color:#00D4FF;text-shadow:0 0 18px #00D4FF88">DISCOVER</span><span class="pa">→</span><span style="color:#8B5CF6;text-shadow:0 0 18px #8B5CF688">AUDIT</span><span class="pa">→</span><span style="color:#F59E0B;text-shadow:0 0 18px #F59E0B88">QUOTE</span><span class="pa">→</span><span style="color:#10B981;text-shadow:0 0 18px #10B98188">GROW</span></div><div class="demobanner" id="demoBanner">SAMPLE OFFLINE — Demo data · Local engine · Add MODEL_API_KEY for live AI</div></div>
+<div class="wrap">
+  <nav class="tabs">
+    <button class="tab active" data-tab="radar"><span class="n">01</span>LEAD RADAR</button>
+    <button class="tab" data-tab="pitch"><span class="n">02</span>PITCH DECK</button>
+    <button class="tab" data-tab="vox"><span class="n">03</span>VOICE-TO-LEAD</button>
+  </nav>
+
+  <section class="panel active" id="p-radar"><div class="radar-grid">
+    <div class="deck">
+      <div class="scope"><div class="scope-ring"></div>
+        <p><b id="scopeLine">STORE // 0 LEADS</b><br>Radius sweep searches the store and live OSM, verifies each match, and hides unreachable leads, chains and institutions.</p>
+      </div>
+      <section><h3><span class="n">▸</span>Search controls</h3>
+        <div class="frow"><label>Location</label><input type="text" id="rLoc" value="Daveyton" placeholder="e.g. Daveyton, Benoni"></div>
+        <div class="frow"><label>Category</label><select id="rCat">
+          <option>All</option><option>Automotive Repair</option><option>Food &amp; Bakery</option>
+          <option>Food &amp; Restaurant</option><option>Fitness &amp; Health</option>
+          <option>Beauty &amp; Hair</option><option>Health Services</option><option>Home Services</option>
+        </select></div>
+        <div class="frow"><label>Radius</label><div class="radiusline">
+          <input type="range" id="rRad" min="5" max="50" value="15"><output id="rRadOut">15 km</output>
+        </div></div>
+        <div class="frow"><p class="fine" style="margin:0">AI divides Track A/B automatically — every sweep covers all businesses, store + live OSM together</p></div>
+        <div class="frow"><p class="fine" id="oStat" style="margin:0">OpenStreetMap: free live search, no key — coverage varies by area</p></div>
+        <button class="btn btn-p" id="rScan" style="width:100%">◈ RUN RADIUS SCAN</button>
+      </section>
+      <section><h3><span class="n">▸</span>Log new lead</h3>
+        <div class="frow"><input type="text" id="nName" placeholder="Business name"></div>
+        <div class="frow"><input type="text" id="nCat" placeholder="Category"></div>
+        <div class="frow"><input type="text" id="nLoc" placeholder="Location"></div>
+        <div class="frow"><input type="text" id="nPhone" placeholder="Phone, e.g. +27 82 555 0100"></div>
+        <div class="frow"><input type="text" id="nSite" placeholder="Website (optional)"></div>
+        <button class="btn btn-g btn-s" id="nAdd" style="width:100%">+ ADD TO STORE</button>
+      </section>
+    </div>
+    <div>
+      <div class="stats">
+        <div class="stat"><b id="sTotal">–</b><span>LEADS IN STORE</span></div>
+        <div class="stat hot"><b id="sA">–</b><span>TRACK A · NO SITE</span></div>
+        <div class="stat"><b id="sHi">–</b><span>HIGH PRIORITY</span></div>
+        <div class="stat ok"><b id="sPh">–</b><span>PHONE VALID</span></div>
+      </div>
+      <div id="leads"><div class="empty">Run a radius scan to sweep the lead store.</div></div>
+    </div>
+  </div></section>
+  <section class="panel" id="p-pitch">
+    <div class="pitchctl">
+      <div><label>Lead</label><select id="pLead"><option value="">— run a radar scan first —</option></select></div>
+      <div><label>AI Budget (auto)</label><div><b id="pBudgetLbl">R600/mo</b> <span class="fine">track + WA readiness</span></div></div>
+      <div><button class="btn btn-p" id="pGo">◈ GENERATE PITCH PACK</button></div>
+      <div><button class="btn btn-g" id="pPdf">DOWNLOAD PDF ▸</button></div>
+    </div>
+    <div class="btnrow" style="margin:10px 0">
+      <button class="btn btn-p btn-s" id="agencyViewBtn">Agency View (B2B OS)</button>
+      <button class="btn btn-g btn-s" id="ownerViewBtn">Business Owner View (Simple)</button>
+    </div>
+    <div id="ownerView" style="display:none"></div>
+    <div id="pack"><div class="empty" style="margin-top:14px">Pick a lead and generate its full pitch pack: website, ads, reach, outreach, audit.</div></div>
+    <div id="grow" style="margin-top:14px">
+      <div class="psect"><div class="psect-t"><span class="n">07</span>GROW — collect, reply, review, defend</div>
+      <div class="frow"><label>Tier package</label><select id="gService">
+        <option value="Tier 1: Website Only|1500">Tier 1: Website Only — R1,500</option>
+        <option value="Tier 2: Website + Meta Ads|3500">Tier 2: Website + Meta Ads — R3,500</option>
+        <option value="Tier 3: Full Enterprise Loop|6500">Tier 3: Full Loop — R6,500</option>
+      </select></div>
+      <div class="frow"><label>Gateway</label><div class="radiopills">
+        <label><input type="radio" name="gw" value="payfast" checked><span>PayFast sandbox</span></label>
+        <label><input type="radio" name="gw" value="yoco"><span>Yoco payload</span></label>
+      </div></div>
+      <div class="btnrow"><button class="btn btn-p btn-s" id="gBook">Create booking ▸</button>
+      <button class="btn btn-g btn-s" id="gConfirm" style="display:none">Confirm booking ▸</button>
+      <button class="btn btn-g btn-s" id="gRevGo">Review link ▸</button></div>
+      <pre class="msg" id="gBookOut" style="display:none"></pre>
+      <div id="gRevOut" style="margin-top:8px"></div>
+      </div>
+      <div class="psect"><div class="psect-t"><span class="n">08</span>WhatsApp bot — auto-reply demo</div>
+      <div class="frow"><input type="text" id="gWaIn" placeholder="Customer message, e.g. How much for panel beating?"></div>
+      <div class="btnrow"><button class="btn btn-p btn-s" id="gWaGo">Reply ▸</button></div>
+      <pre class="msg" id="gWaOut" style="display:none"></pre>
+      </div>
+      <div class="psect"><div class="psect-t"><span class="n">09</span>Judge defense — winning answers</div>
+      <div class="btnrow"><button class="btn btn-g btn-s" data-trap="low_cac">Acquisition cost</button><button class="btn btn-g btn-s" data-trap="copycat_moat">Copycats</button><button class="btn btn-g btn-s" data-trap="audit_accuracy">Audit accuracy</button></div>
+      <div class="frow"><input type="text" id="gJudgeQ" placeholder="Or type a skeptical question..."></div>
+      <div class="btnrow"><button class="btn btn-p btn-s" id="gJudgeGo">Answer ▸</button></div>
+      <pre class="msg" id="gJudgeOut" style="display:none"></pre>
+      </div>
+      <div class="psect"><div class="psect-t"><span class="n">10</span>Client intake — quote in seconds</div>
+      <div class="frow"><input type="text" id="iBiz" placeholder="Business name *"><input type="text" id="iContact" placeholder="Your name *"></div>
+      <div class="frow"><input type="text" id="iPhone" placeholder="Phone, e.g. +27 82 555 0117"><input type="text" id="iEmail" placeholder="Email (optional)"></div>
+      <div class="frow"><input type="text" id="iServices" placeholder="Services: website, ads, whatsapp (comma list)"><input type="number" id="iBudget" placeholder="Budget ZAR (optional)"></div>
+      <div class="frow"><input type="text" id="iNotes" placeholder="What should the website have?"></div>
+      <div class="btnrow"><button class="btn btn-p btn-s" id="iGo">Get quote ▸</button></div>
+      <pre class="msg" id="iOut" style="display:none"></pre>
+      </div>
+    </div>
+  </section>
+  <section class="panel" id="p-vox">
+<div id="voice-tab" class="tab-panel">
+  <div style="background: #10162B; border: 1px solid rgba(245,158,11,0.3); border-radius: 12px; padding: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h3 style="color: #F59E0B; margin: 0;">VOICE-TO-LEAD - Meta Muse Voice</h3>
+      <span id="voice-badge" style="background: #F59E0B; color: #0A0E1A; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-family: monospace;">Sample offline - Demo voice memo</span>
+    </div>
+    <p style="color: #94A3B8; font-size: 13px;">Field agent in Daveyton can't type? Speak. Muse Voice transcribes to lead instantly. Built for township reality - hands busy, voice free.</p>
+    <div style="background: rgba(0,0,0,0.3); border-radius: 10px; padding: 16px; margin: 16px 0;">
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <button id="record-btn" style="background: #EF4444; color: white; border: none; border-radius: 50%; width: 60px; height: 60px; font-size: 24px; cursor: pointer;">◉</button>
+        <div style="flex: 1;">
+          <div style="color: white; font-weight: bold;" id="record-status">Tap to record - Say business name, location, category</div>
+          <div style="color: #64748B; font-size: 12px;" id="record-hint">Example: "Kasi Touch Auto Repairs, Daveyton, panel beating, no website, phone oh eight two..."</div>
+        </div>
+        <button id="use-sample-btn" style="background: rgba(245,158,11,0.2); color: #F59E0B; border: 1px solid #F59E0B; padding: 8px 16px; border-radius: 8px; cursor: pointer;">Use Sample</button>
+      </div>
+      <div id="waveform" style="height: 40px; background: rgba(245,158,11,0.1); border-radius: 6px; margin-top: 12px; display: flex; align-items: center; justify-content: center; color: #F59E0B; font-family: monospace; font-size: 12px;">─── ● Sample waveform - Muse Voice listening ───</div>
+    </div>
+    <div id="transcript-result" style="background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.3); border-radius: 8px; padding: 14px; margin: 12px 0;">
+      <div style="color: #10B981; font-weight: bold; font-size: 12px; margin-bottom: 6px;">TRANSCRIPT - Meta Muse Voice (Sample offline)</div>
+      <div id="transcript-text" style="color: white; font-style: italic;">"Kasi Touch Auto Repairs, Daveyton, Gauteng, panel beating and spray painting, no website, phone oh eight two five five five zero one one seven, owner needs website urgently"</div>
+      <div style="margin-top: 10px; display: flex; gap: 8px;">
+        <span style="background: rgba(16,185,129,0.2); color: #10B981; padding: 3px 8px; border-radius: 4px; font-size: 11px;">Confidence: 92%</span>
+        <span style="background: rgba(0,212,255,0.2); color: #00D4FF; padding: 3px 8px; border-radius: 4px; font-size: 11px;">Model: Muse Voice + Spark 1.3</span>
+      </div>
+    </div>
+    <div id="extracted-lead" style="background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.3); border-radius: 8px; padding: 14px;">
+      <div style="color: #00D4FF; font-weight: bold; font-size: 12px; margin-bottom: 8px;">EXTRACTED LEAD - Muse Spark 1.3 Reasoning</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px;">
+        <div><span style="color: #64748B;">Name:</span> <span style="color: white;" id="lead-name">Kasi Touch Auto Repairs</span></div>
+        <div><span style="color: #64748B;">Category:</span> <span style="color: white;" id="lead-category">Automotive Repair</span></div>
+        <div><span style="color: #64748B;">Location:</span> <span style="color: white;" id="lead-location">Daveyton, Gauteng</span></div>
+        <div><span style="color: #64748B;">Phone:</span> <span style="color: white;" id="lead-phone">+27 82 555 0117</span></div>
+        <div><span style="color: #64748B;">Website:</span> <span style="color: #EF4444;" id="lead-website">No Website ✕</span></div>
+        <div><span style="color: #64748B;">Urgency:</span> <span style="color: #F59E0B;" id="lead-urgency">High</span></div>
+      </div>
+      <button style="background: #00D4FF; color: black; border: none; padding: 8px 16px; border-radius: 6px; margin-top: 12px; font-weight: bold; cursor: pointer; width: 100%;" onclick="addVoiceLeadToRadar()">Add to Lead Radar →</button>
+    </div>
+    <div style="margin-top: 16px; background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.3); border-radius: 8px; padding: 14px;">
+      <div style="color: #8B5CF6; font-weight: bold; font-size: 12px; margin-bottom: 6px;">VOICE OUTREACH - For Business Owner (Can't Read?)</div>
+      <div style="color: #CBD5E1; font-size: 13px; font-style: italic;">"Dumela, we found your business has no website. You're losing R15,000 per month. We can build you a professional website for R1,500 with WhatsApp booking..."</div>
+      <button id="tts-btn" style="background: #8B5CF6; color: white; border: none; padding: 6px 12px; border-radius: 6px; margin-top: 8px; cursor: pointer;">▶ Play Voice Message (TTS)</button>
+      <div style="color: #64748B; font-size: 11px; margin-top: 4px;">Model: Muse Voice TTS • Language: English (Zulu coming) • Sample offline</div>
+    </div>
+  </div>
+</div>
+  </section>
+
+<script>
+var $=function(id){return document.getElementById(id)};
+function sceneClass(cat){cat=String(cat||"").toLowerCase();
+  if(/food|bakery|restaurant|shisa|eat|pizza/.test(cat))return"food";
+  if(/auto|car|panel|repair|mechanic|tyre|tire/.test(cat))return"auto";
+  if(/beaut|salon|braid|hair|nail|barber/.test(cat))return"beauty";
+  if(/health|clinic|gym|fit|medic|dental|pharm/.test(cat))return"health";
+  if(/plumb|electr|build|handy|home|clean|garden/.test(cat))return"home";
+  return"gen"}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot")}
+function fmt(n){return Number(n||0).toLocaleString("en-ZA")}
+function toast(msg,err){var t=$("toast");t.textContent=msg;t.className=err?"show err":"show";clearTimeout(t._h);t._h=setTimeout(function(){t.className=""},4200)}
+function copyText(s){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){toast("Copied to clipboard")},function(){toast("Copy failed",1)})}else{var ta=document.createElement("textarea");ta.value=s;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Copied to clipboard")}catch(e){toast("Copy failed",1)}document.body.removeChild(ta)}}
+function post(url,body){return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(d){return{ok:r.ok,status:r.status,data:d}})})}
+function timed(btn,label){var t0=Date.now();btn.disabled=true;
+  btn.textContent="◌ "+label+"… 0s";
+  var h=setInterval(function(){btn.textContent="◌ "+label+"… "+Math.round((Date.now()-t0)/1000)+"s"},500);
+  return function(done){clearInterval(h);btn.disabled=false;btn.textContent=done}}
+/* clock + tabs */
+fetch("/api/health").then(function(r){return r.json()}).then(function(h){if(h&&h.meta_configured){var b=$("demoBanner");if(b)b.style.display="none"}}).catch(function(){});
+setInterval(function(){var d=new Date();$("clock").textContent=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2)},1000);
+document.querySelectorAll(".tab").forEach(function(b){b.addEventListener("click",function(){
+  document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("active")});
+  document.querySelectorAll(".panel").forEach(function(x){x.classList.remove("active")});
+  b.classList.add("active");$("p-"+b.dataset.tab).classList.add("active")})});
+function gotoTab(name){document.querySelector('.tab[data-tab="'+name+'"]').click()}
+/* voice-to-lead panel (Muse Voice, sample-first) */
+async function loadVoiceSample(){
+  try{
+    const res=await fetch("/api/voice/sample");const data=await res.json();
+    $("transcript-text").innerText='"'+data.transcript+'"';
+    $("voice-badge").innerText=data.badge;
+    if(data.extracted_lead){
+      $("lead-name").innerText=data.extracted_lead.name||"Kasi Touch Auto Repairs";
+      $("lead-category").innerText=data.extracted_lead.category||"Automotive Repair";
+      $("lead-location").innerText=data.extracted_lead.location||"Daveyton, Gauteng";
+      $("lead-phone").innerText=data.extracted_lead.phone||"+27 82 555 0117";
+    }
+  }catch(e){/* offline fallback - sample already on page */}
+}
+function addVoiceLeadToRadar(){
+  var lead={name:$("lead-name").innerText,category:$("lead-category").innerText,location:$("lead-location").innerText,phone:$("lead-phone").innerText};
+  post("/api/leads",lead).then(function(res){
+    if(res.ok){toast("Lead added to radar from voice - "+lead.name);refreshStore();gotoTab("radar")}
+    else toast(res.data.detail||"Could not add lead",1)});
+}
+$("use-sample-btn").addEventListener("click",loadVoiceSample);
+$("record-btn").addEventListener("click",function(){
+  var b=this;b.style.background="#10B981";b.innerText="■";
+  $("record-status").innerText="Listening... (Demo: using sample)";
+  setTimeout(function(){loadVoiceSample();b.style.background="#EF4444";b.innerText="◉";
+    $("record-status").innerText="Recorded! Transcript ready"},1500);
+});
+$("tts-btn").addEventListener("click",function(){
+  post("/api/voice/tts",{text:"Dumela, we found your business has no website."}).then(function(r){
+    toast(r.data.badge||"Voice message ready")});
+});
+loadVoiceSample();
+$("rRad").addEventListener("input",function(){$("rRadOut").value=$("rRad").value+" km"});
+/* store counts on boot */
+var STORE=[];
+function refreshStore(){return fetch("/api/leads").then(function(r){return r.json()}).then(function(d){
+  STORE=d.leads||[];$("sTotal").textContent=d.counts.total;$("sA").textContent=d.counts.track_a;
+  $("sHi").textContent=d.counts.high_priority;$("sPh").textContent=d.counts.phone_valid;
+  $("scopeLine").textContent="STORE // "+d.counts.total+" LEADS";}).catch(function(){toast("Engine unreachable — is the server running?",1)})}
+refreshStore();
+/* radar scan */
+$("rScan").addEventListener("click",function(){
+  var stop=timed($("rScan"),"SCANNING");
+  $("oStat").textContent="Searching store + OpenStreetMap…";
+  post("/api/radar",{location:$("rLoc").value,category:$("rCat").value,radius_km:parseInt($("rRad").value,10)||15,website_filter:"all",source:"all"})
+  .then(function(res){stop("◈ RUN RADIUS SCAN");
+    if(!res.ok){toast(res.data.detail||"Scan failed",1);return}
+    var d=res.data,o=d.osm||{};
+    $("oStat").textContent=o.available?("OpenStreetMap: LIVE · "+o.count+" places · free"+(o.cached?" · cached":""))
+      :("OpenStreetMap: OFFLINE · "+(o.error||"unavailable"));
+    var msg="Sweep complete: "+d.matched+" leads · "+d.targeting_geo;
+    if(d.hidden_unreachable)msg+=" · "+d.hidden_unreachable+" unreachable hidden";
+    toast(msg);
+    renderLeads(d.leads,d);refreshStore();
+    if(d.leads&&d.leads.length)openPitch(d.leads[0])})
+  .catch(function(){stop("◈ RUN RADIUS SCAN");toast("Engine unreachable",1)})});
+/* AI auto-budget: ads-ready sites get more, WA-ready numbers convert */
+function aiBudgetFor(l){if(!l)return 600;var b=l.has_website?800:500;if(l.is_mobile)b+=100;return b}
+function updateAiBudget(){var sel=$("pLead"),leads=sel._leads||[];var l=leads[parseInt(sel.value,10)];if(!l)return;$("pBudgetLbl").textContent="R"+fmt(aiBudgetFor(l))+"/mo"}
+$("pLead").addEventListener("change",updateAiBudget);
+function verifyChips(l){
+  var h='<span class="chip '+(l.track==="A"?"a":"b")+'">TRACK '+l.track+'</span>';
+  h+='<span class="chip '+(l.phone_valid?"ok":"bad")+'">'+(l.phone_valid?"PHONE ✓":"PHONE ✗")+'</span>';
+  h+=(l.is_mobile?'<span class="chip ok">WA ✓</span>':(l.phone_valid?'<span class="chip">CALL ONLY</span>':""));
+  var ws=l.website_status;
+  if(ws==="none")h+='<span class="chip bad">NO SITE</span>';
+  else if(ws==="alive")h+='<span class="chip ok">SITE LIVE</span>';
+  else if(ws==="dead")h+='<span class="chip bad">SITE DEAD'+(l.possibly_moved?" — MOVED?":"")+'</span>';
+  else h+='<span class="chip">SITE '+(l.has_website?"LISTED":"?")+'</span>';
+  if(l.priority==="high")h+='<span class="chip a">PRIORITY '+l.priority_score+'</span>';
+  h+='<span class="chip">'+(l.source||"store").toUpperCase()+'</span>';
+  return h}
+function renderLeads(leads,meta){
+  var box=$("leads");
+  if(!leads.length){box.innerHTML='<div class="empty">No matches. Widen the radius or log the business with the form on the left.</div>';return}
+  box.innerHTML=leads.map(function(l,i){
+    return '<div class="lead"><div class="lead-top"><h4>'+esc(l.name)+'</h4>'+verifyChips(l)+'</div>'
+    +'<div class="lead-meta">'+esc(l.category)+' · '+esc(l.location)+' · '+esc(l.phone||"no phone")+' — '+esc(l.priority_reason)+'</div>'
+    +'<div class="lead-foot"><div class="score"><i style="width:'+l.priority_score+'%"></i></div>'
+    +'<button class="btn btn-p btn-s" data-pitch="'+i+'">Open pitch ▸</button>'
+    +(l.is_mobile?'<a class="btn btn-g btn-s" target="_blank" rel="noopener" href="https://wa.me/'+l.phone_e164+'">WhatsApp</a>':(l.phone_valid?'<a class="btn btn-g btn-s" href="tel:+'+l.phone_e164+'">Call</a>':""))
+    +'</div></div>'}).join("");
+  box.querySelectorAll("[data-pitch]").forEach(function(b){b.addEventListener("click",function(){
+    var l=leads[parseInt(b.dataset.pitch,10)];openPitch(l)})});
+  var sel=$("pLead");sel.innerHTML=leads.map(function(l,i){return '<option value="'+i+'">'+esc(l.name)+' — Track '+l.track+'</option>'}).join("");
+  sel._leads=leads;
+  updateAiBudget();
+}
+/* add lead */
+$("nAdd").addEventListener("click",function(){
+  post("/api/leads",{name:$("nName").value,category:$("nCat").value||"Services",location:$("nLoc").value,phone:$("nPhone").value,website_url:$("nSite").value})
+  .then(function(res){if(!res.ok){toast(res.data.detail||"Add failed",1);return}
+    toast("Logged: "+res.data.name+" · Track "+res.data.track);
+    ["nName","nCat","nLoc","nPhone","nSite"].forEach(function(id){$(id).value=""});
+    $("rScan").click()}).catch(function(){toast("Engine unreachable",1)})});
+/* pitch pack */
+function openPitch(l){gotoTab("pitch");var sel=$("pLead");
+  var idx=(sel._leads||[]).indexOf(l);
+  if(idx<0){sel.innerHTML='<option value="0">'+esc(l.name)+' — Track '+l.track+'</option>';sel._leads=[l];idx=0}
+  sel.value=String(idx);$("pGo").click()}
+$("pGo").addEventListener("click",function(){
+  var sel=$("pLead"),leads=sel._leads||[];
+  if(!leads.length||sel.value===""){toast("Run a radar scan first",1);return}
+  var lead=leads[parseInt(sel.value,10)],stop=timed($("pGo"),"BUILDING PACK");
+  post("/api/lead-pipeline",{lead:lead,monthly_budget_zar:aiBudgetFor(lead)})
+  .then(function(res){stop("◈ GENERATE PITCH PACK");
+    if(!res.ok){toast(res.data.detail||"Pipeline failed",1);return}
+    if(res.data.trust&&res.data.trust.ai_powered)$("aiDot").classList.remove("dim");
+    renderPack(res.data);toast("Pitch pack ready for "+res.data.lead.name)})
+  .catch(function(){stop("◈ GENERATE PITCH PACK");toast("Engine unreachable",1)})});
+function listify(arr,cls){return "<ul class='tight "+(cls||"")+"'>"+arr.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>"}
+var lastPack=null;
+function funnelHtml(r){
+  var reach=Math.round((r.reach_low+r.reach_high)/2),chats=Math.round((r.whatsapp_chats_low+r.whatsapp_chats_high)/2),book=Math.round(chats*0.25);
+  function bar(label,val,color){var w=Math.max(3,Math.round(val/Math.max(reach,1)*100));
+    return '<div class="rbar"><div class="rl"><span>'+label+'</span><b>'+fmt(val)+'</b></div><div class="rtrack"><i style="width:'+w+'%;background:'+color+'"></i></div></div>'}
+  return '<p class="fine" style="margin:12px 0 2px">PROOF FUNNEL — model estimates, assumes 25% chat→booking</p>'
+    +bar("People reached",reach,"#2563eb")+bar("WhatsApp chats",chats,"#059669")+bar("Est. bookings",book,"#d97706")}
+function ladderHtml(r){
+  if(!r.ladder||!r.ladder.length)return "";
+  var max=r.ladder[r.ladder.length-1].reach_high;
+  return '<p class="fine" style="margin:12px 0 2px">BUDGET LADDER — reach at three spend levels</p>'+r.ladder.map(function(s){
+    var w=Math.max(4,Math.round(s.reach_high/Math.max(max,1)*100));
+    return '<div class="rbar"><div class="rl"><span>R '+fmt(s.budget)+' /mo</span><b>'+fmt(s.reach_low)+'–'+fmt(s.reach_high)+'</b></div><div class="rtrack"><i style="width:'+w+'%;background:#0d9488"></i></div></div>'}).join("")}
+function renderPack(p){
+  var l=p.lead,c=p.campaign,r=p.reach,o=p.outreach,t=p.trust,a=p.audit,w=p.website;
+  var siteLbl=w.public_url||w.deployed_path||"your free website preview";
+  var zuMsg="Sawubona "+l.name+"! Thina i-UpTru sakhe i-website yamahhala yebhizinisi lakho: "+siteLbl+". Siphinde sakulungisela i-Meta ad yamakhasimende aseduze nawe. Phendula YES uma ufuna ukuqala kuleliviki. — UpTru 2.0";
+  var maxR=Math.max(r.reach_high,1);
+  var tiers=p.routing.zar_pricing_tiers;
+  var html=""
+  +'<div class="psect"><div class="psect-t"><span class="n">01</span>'+esc(l.name)+' — '+esc(p.routing.track_assigned.split("(")[0].trim())+'</div>'
+  +'<div style="margin-bottom:8px">'+verifyChips(l)+' <span class="chip">TRUST '+t.trust_score+'/100 · '+esc(t.risk_level)+'</span></div>'
+  +'<div class="kv"><div><span>CATEGORY</span><b>'+esc(l.category)+'</b></div><div><span>LOCATION</span><b>'+esc(l.location)+'</b></div>'
+  +'<div><span>CONTACT</span><b>'+esc(l.phone||"—")+'</b></div><div><span>SITE</span><b>'+esc(l.website_url||"none")+'</b></div></div></div>'
+  +'<div class="psect"><div class="psect-t"><span class="n">02</span>Auto-built website '+(w.public_url?'<a class="btn btn-p btn-s" target="_blank" rel="noopener" href="'+esc(w.public_url)+'">View live site ▸</a>':(w.deployed_path?'<span class="fine">local → '+esc(w.deployed_path)+' · add Netlify keys for a public link</span>':""))+'</div>'
+  +(w.preview_html?'<iframe class="preview" sandbox></iframe>':'<div class="empty">No preview for Track B leads — audit + ads carry this pitch.</div>')
+  +'<div class="fine" style="margin-top:6px">Validator: '+esc(w.validation)+'</div>'
+  +(w.public_url?"":(function(){var s=demoLink(w);return '<div class="btnrow" style="margin-top:8px;align-items:center"><a class="btn btn-g btn-s" target="_blank" rel="noopener" href="'+esc(s.href)+'">View Live Demo Site ↗</a><span class="chip">'+esc(s.badge)+'</span></div>'})())
+  +'</div>'
+  +'<div class="psect"><div class="psect-t"><span class="n">03</span>Meta ad mockup + projected reach</div><div class="adgrid"><div>'
+  +'<p class="mocknote">MOCKUP — generated preview, not a live placement</p>'
+  +'<div class="admock"><div class="ah"><div class="avatar">'+esc(l.name.charAt(0))+'</div><div><div class="an">'+esc(l.name)+'</div><div class="as">Sponsored · Facebook / Instagram</div></div></div>'
+  +'<div class="at">'+esc(c.ad_creative.primary_text)+'</div>'
+  +'<div class="ai'+(c.creative_image_url?"":" sc-"+sceneClass(l.category))+'">'+(c.creative_image_url?'<img src="'+esc(c.creative_image_url)+'" alt="AI ad creative">':"")+'<div class="cap"><b>'+esc(c.ad_creative.headline)+'</b><span>'+esc(l.location.toUpperCase())+'</span></div></div>'
+  +'<div class="af"><div class="as">'+esc(c.targeting.geo_location)+' · '+esc(c.targeting.age)+'</div><span class="cta">Send WhatsApp Message ▸</span></div></div>'
+  +'<p class="fine">'+(c.creative_image_url?"Ad photo: AI-generated for this business":"Ad photo: AI imagery offline — upgrade copy still live")+'</p>'+(c.creative_image_url?'<div style="margin-top:6px"><span class="chip">Image by Meta Muse Image 1.0 · AI-generated</span></div>':'<div style="margin-top:6px"><span class="chip">Local ad template · offline</span></div>')+'</div>'
+  +'<div><div class="rbar"><div class="rl"><span>Est. monthly reach</span><b>'+fmt(r.reach_low)+' – '+fmt(r.reach_high)+'</b></div><div class="rtrack"><i style="width:100%;background:#d97706"></i></div></div>'
+  +'<div class="rbar"><div class="rl"><span>Est. WhatsApp chats</span><b>'+fmt(r.whatsapp_chats_low)+' – '+fmt(r.whatsapp_chats_high)+'</b></div><div class="rtrack"><i style="width:'+Math.min(100,Math.round(r.whatsapp_chats_high/Math.max(r.reach_high,1)*100*8))+'%;background:#059669"></i></div></div>'
+  +funnelHtml(r)+ladderHtml(r)
+  +'<div class="kv"><div><span>BUDGET</span><b>R '+fmt(r.monthly_budget_zar)+' /mo</b></div><div><span>DAILY</span><b>'+esc(c.budget.estimated_daily_spend)+'</b></div>'
+  +'<div><span>OBJECTIVE</span><b style="font-size:11px">'+esc(c.objective)+'</b></div></div>'
+  +'<p class="fine">'+esc(r.note)+'</p>'
+  +(c.ai_powered?'<p class="fine">AI creative ('+esc(c.ai_model)+'): <b>'+esc(c.ai_creative.headline||c.ai_creative.raw||"")+'</b></p>':"")
+  +'</div></div></div>'
+  +'<div class="psect"><div class="psect-t"><span class="n">04</span>Outreach — call, WhatsApp, email</div>'
+  +'<div class="btnrow" style="margin-bottom:8px">'
+  +(o.whatsapp_available?'<a class="btn btn-p btn-s" target="_blank" rel="noopener" href="'+esc(o.whatsapp_url)+'">Open WhatsApp chat ▸</a>':"")
+  +'<button class="btn btn-g btn-s" data-copy="wa">Copy message</button>'
+  +'<button class="btn btn-g btn-s" data-copy="zu">Copy isiZulu</button>'
+  +(o.tel_link?'<a class="btn btn-g btn-s" href="'+esc(o.tel_link)+'">Call '+esc(l.phone)+'</a>':"")
+  +'<a class="btn btn-g btn-s" href="'+esc(o.email.mailto)+'">Open email draft ▸</a>'
+  +'<button class="btn btn-g btn-s" data-copy="em">Copy email</button></div>'
+  +'<div class="btnrow" style="margin-bottom:8px"><button class="btn btn-p btn-s" data-otab="wa">WhatsApp EN</button><button class="btn btn-g btn-s" data-otab="zu">WhatsApp ZU</button><button class="btn btn-g btn-s" data-otab="em">Email</button></div>'
+  +'<pre class="msg" id="waMsg">'+esc(o.whatsapp_message)+'</pre>'
+  +'<pre class="msg" id="zuMsg" style="display:none">'+esc(zuMsg)+'</pre>'
+  +'<pre class="msg" id="emMsg" style="display:none">Subject: '+esc(o.email.subject)+'\n\n'+esc(o.email.body)+'</pre>'
+  +'<p class="fine">isiZulu draft is a template translation — review before sending.</p></div>'
+  +'<div class="psect"><div class="psect-t"><span class="n">04+</span>Outreach script — '+(p.outreach.contact_script?p.outreach.contact_script.channel.toUpperCase():"NONE")+'</div>'
+  +(p.outreach.contact_script?'<p class="fine">Channel: <b>'+esc(p.outreach.contact_script.target||"verify contact first")+'</b></p><pre class="msg">'+esc(p.outreach.contact_script.script_en)+'</pre><pre class="msg">'+esc(p.outreach.contact_script.script_zu)+'</pre><p class="fine">Playbook: '+esc(p.outreach.contact_script.talking_points.join(" · "))+'</p>':"")
+  +'<div class="psect"><div class="psect-t"><span class="n">05</span>Business audit — '+(a.ai_powered?"AI + heuristics":"local heuristics")+'</div>'
+  +'<div class="kv"><div><span>LOOPHOLES FOUND</span><b style="color:#dc2626">'+a.loopholes_identified.length+'</b></div><div><span>FIXES PROPOSED</span><b style="color:#059669">'+a.strategic_recommendations.length+'</b></div><div><span>AUTOMATIONS</span><b style="color:#2563eb">'+a.recommended_automations.length+'</b></div><div><span>TRUST SCORE</span><b style="color:#d97706">'+t.trust_score+'/100</b></div></div>'
+  +'<b>Loopholes</b>'+listify(a.loopholes_identified,"red")+'<b>Recommendations</b>'+listify(a.strategic_recommendations,"green")
+  +'<b>Automations</b>'+listify(a.recommended_automations,"blue")
+  +'<pre class="msg">Forecast: '+esc(a.growth_prediction)+'\nPitch hook: '+esc(a.pitch_hook)+'</pre>'
+  +(a.ai_powered?'<pre class="msg">'+esc(a.ai_analysis)+'</pre>':"")
+  +'<div style="margin-top:6px"><span class="chip">'+(a.ai_powered?"Generated by Meta Muse Spark 1.3":"Local heuristics · offline")+'</span></div>'
+  +'<p class="fine">'+esc(a.compliance_notice)+'</p></div>'
+  +'<div class="psect"><div class="psect-t"><span class="n">06</span>Close — ZAR packages</div><div class="tiers">'
+  +["tier_1_website_only","tier_2_website_and_ads","tier_3_full_enterprise_loop"].map(function(k){
+    var t2=tiers[k],hot=k==="tier_2_website_and_ads";
+    return '<div class="tier'+(hot?" hot":"")+'">'+(hot?'<span class="pop">MOST POPULAR</span>':"")+'<b>'+esc(t2.name)+'</b><div class="price">R '+fmt(t2.price_zar)+'</div><ul>'
+    +t2.features.map(function(f){return "<li>"+esc(f)+"</li>"}).join("")+'</ul></div>'}).join("")+'</div></div>';
+  lastPack=p;ownerPack=p;if($("ownerView").style.display!=="none")renderOwner(p);
+  $("pack").innerHTML=html;
+  var fr=$("pack").querySelector("iframe.preview");
+  if(fr&&w.preview_html)fr.srcdoc=w.preview_html;
+  $("pack").querySelector('[data-copy="wa"]').addEventListener("click",function(){copyText(o.whatsapp_message)});
+  $("pack").querySelector('[data-copy="em"]').addEventListener("click",function(){copyText("Subject: "+o.email.subject+"\n\n"+o.email.body)});
+  $("pack").querySelector('[data-copy="zu"]').addEventListener("click",function(){copyText($("zuMsg").textContent)});
+  $("pack").querySelectorAll("[data-otab]").forEach(function(b){b.addEventListener("click",function(){
+    $("waMsg").style.display=b.dataset.otab==="wa"?"":"none";
+    $("zuMsg").style.display=b.dataset.otab==="zu"?"":"none";
+    $("emMsg").style.display=b.dataset.otab==="em"?"":"none";
+    $("pack").querySelectorAll("[data-otab]").forEach(function(x){x.className="btn btn-g btn-s"});
+    b.className="btn btn-p btn-s"})});
+}
+/* agency / owner views + demo-site links */
+var ownerPack=null;
+function demoLink(w){
+  if(w.public_url)return{href:w.public_url,badge:"Live on Netlify · Watermarked demo"};
+  if(w.deployed_path)return{href:"/"+w.deployed_path,badge:"Sample offline - Local preview"};
+  return{href:"/generated_sites/kasi_touch_auto_repairs/index.html",badge:"Sample offline - Local preview"};
+}
+function setView(v){
+  var ag=v!=="owner";
+  $("pack").style.display=ag?"":"none";
+  $("ownerView").style.display=ag?"none":"";
+  $("agencyViewBtn").className="btn btn-s "+(ag?"btn-p":"btn-g");
+  $("ownerViewBtn").className="btn btn-s "+(ag?"btn-g":"btn-p");
+  if(!ag)renderOwner(ownerPack);
+}
+function renderOwner(p){
+  if(!p){$("ownerView").innerHTML='<div class="empty">Generate a pitch pack first, then switch to Owner view.</div>';return}
+  var l=p.lead,r=p.reach,o=p.outreach,s=demoLink(p.website);
+  $("ownerView").innerHTML='<div style="padding:16px;background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.2);border-radius:12px">'
+  +'<h3 style="color:#10B981;margin:0 0 4px">Hi '+esc(l.name)+' — Your Free Growth Audit</h3>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0">'
+  +'<div style="background:rgba(239,68,68,0.1);padding:12px;border-radius:8px;border:1px solid #EF4444"><b style="color:#EF4444">BEFORE — Now</b><br>R5k/mo · customers lost weekly<br>Found only by word of mouth<br>No website, no online orders</div>'
+  +'<div style="background:rgba(16,185,129,0.1);padding:12px;border-radius:8px;border:1px solid #10B981"><b style="color:#10B981">AFTER — With UpTru</b><br>Est. R20k/mo +300%<br>Website + Instagram Ads<br>'+fmt(r.reach_high)+' visits, '+fmt(r.whatsapp_chats_high)+' chats/mo</div>'
+  +'</div>'
+  +'<p>We made you a free website preview + Instagram ad. You lose customers every week who search online and find no website.</p>'
+  +'<div style="margin:12px 0"><b>What you get free:</b><ul class="tight"><li>Website preview (mobile friendly)</li><li>Online presence fixed + audit</li><li>Instagram ad mockup with your shop photo</li></ul></div>'
+  +'<div class="btnrow"><a class="btn btn-p btn-s" target="_blank" rel="noopener" href="'+esc(s.href)+'">View My Free Website Preview</a>'
+  +'<a class="btn btn-g btn-s" target="_blank" rel="noopener" href="'+esc(o.whatsapp_url)+'">Get Free Quote on WhatsApp</a>'
+  +'<span class="chip">'+esc(s.badge)+'</span></div>'
+  +'<p class="fine" style="margin-top:12px">POPIA: This audit uses public business info only, for your benefit. Reply STOP to opt out.</p>'
+  +'<p class="fine">UpTru 2.0 — Digitize The Invisible Economy — Built for Daveyton, by Daveyton</p></div>';
+}
+$("agencyViewBtn").addEventListener("click",function(){setView("agency")});
+$("ownerViewBtn").addEventListener("click",function(){setView("owner")});
+/* pitch pdf download */
+$("pPdf").addEventListener("click",function(){
+  if(!lastPack){toast("Generate a pitch pack first",1);return}
+  var btn=$("pPdf");btn.disabled=true;btn.textContent="◌ BUILDING PDF…";
+  fetch("/api/pitch-pdf",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(lastPack)})
+  .then(function(r){if(!r.ok)throw new Error("PDF failed ("+r.status+")");return r.blob()})
+  .then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);
+    a.download="pitch-"+lastPack.lead.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".pdf";
+    document.body.appendChild(a);a.click();a.remove();toast("PDF downloaded")})
+  .catch(function(e){toast(e.message,1)})
+  .then(function(){btn.disabled=false;btn.textContent="DOWNLOAD PDF ▸"})});
+/* GROW panel: booking, bot reply, review link, judge defense */
+function growLead(){if(!lastPack){toast("Generate a pitch pack first",1);return null}
+  return{name:lastPack.lead.name,phone:lastPack.lead.phone||""}}
+$("gBook").addEventListener("click",function(){
+  var lead=growLead();if(!lead)return;
+  var parts=$("gService").value.split("|"),gw=document.querySelector('input[name="gw"]:checked').value;
+  post("/api/booking",{lead:lead,service:parts[0],amount_zar:parseFloat(parts[1]),gateway:gw})
+  .then(function(res){if(!res.ok){toast(res.data.detail||"Booking failed",1);return}
+    var b=res.data,out=$("gBookOut");out.style.display="";
+    out.textContent="Booking "+b.id+" • "+b.service+" • R"+fmt(b.amount_zar)+" • "+b.status
+      +(b.payment_url?" • Pay: "+b.payment_url:"")
+      +(b.yoco_payload?" • Yoco "+b.yoco_payload.amount+"c "+b.yoco_payload.currency:"");
+    var c=$("gConfirm");c.style.display="";c.dataset.bid=b.id;toast("Booking "+b.id+" created")})
+  .catch(function(){toast("Engine unreachable",1)})});
+$("gConfirm").addEventListener("click",function(){
+  var bid=$("gConfirm").dataset.bid;if(!bid)return;
+  post("/api/booking",{booking_id:bid})
+  .then(function(res){if(!res.ok){toast(res.data.detail||"Confirm failed",1);return}
+    var b=res.data;$("gBookOut").textContent+="\nConfirmed "+b.reference+" • "+(b.whatsapp_url||"no WA number");
+    toast("Booking confirmed "+b.reference)})
+  .catch(function(){toast("Engine unreachable",1)})});
+$("gRevGo").addEventListener("click",function(){
+  var lead=growLead();if(!lead)return;
+  post("/api/review-link",{lead:lead})
+  .then(function(res){if(!res.ok){toast(res.data.detail||"Review link failed",1);return}
+    var r=res.data;
+    $("gRevOut").innerHTML='<pre class="msg">'+esc(r.message)+'</pre>'
+      +(r.whatsapp_url?'<a class="btn btn-g btn-s" target="_blank" rel="noopener" href="'+esc(r.whatsapp_url)+'">Open review chat ▸</a>':"")})
+  .catch(function(){toast("Engine unreachable",1)})});
+$("gWaGo").addEventListener("click",function(){
+  var lead=lastPack?lastPack.lead.name:"Local Business";
+  post("/api/wa-reply",{text:$("gWaIn").value,business:lead})
+  .then(function(res){var out=$("gWaOut");out.style.display="";out.textContent=res.data.reply||res.data.detail})
+  .catch(function(){toast("Engine unreachable",1)})});
+function askJudge(body){
+  post("/api/judge",body)
+  .then(function(res){var out=$("gJudgeOut");out.style.display="";
+    if(!res.ok){out.textContent=res.data.detail||"Judge lookup failed";return}
+    var d=res.data;
+    if(d.match==="none"){out.textContent="No match. Traps: "+d.traps.join(", ")+". "+d.hint;return}
+    out.textContent=d.trap.title+" ("+d.match+" match)\n\n"+d.trap.response+"\n\n• "+d.trap.talking_points.join("\n• ")+"\n\nProof: "+d.trap.proof})
+  .catch(function(){toast("Engine unreachable",1)})}
+document.querySelectorAll("[data-trap]").forEach(function(b){b.addEventListener("click",function(){askJudge({trap_id:b.dataset.trap})})});
+$("gJudgeGo").addEventListener("click",function(){askJudge({question:$("gJudgeQ").value})});
+$("iGo").addEventListener("click",function(){
+  var out=$("iOut");out.style.display="none";
+  var svcs=$("iServices").value.split(",").map(function(s){return s.trim()}).filter(Boolean);
+  post("/api/intake",{business_name:$("iBiz").value,contact_name:$("iContact").value,phone:$("iPhone").value,email:$("iEmail").value,services:svcs.length?svcs:["website"],budget_zar:parseFloat($("iBudget").value)||0,notes:$("iNotes").value}).then(function(res){
+    if(!res.ok){toast(res.data.detail||"Intake failed",1);return}
+    var q=res.data;out.style.display="block";
+    out.textContent=q.reference+" · "+q.tier_label+" — R"+fmt(q.quote_zar)+" · "+q.services.join(", ")+"\n"+q.eta+"\nNext: "+q.next_steps[0]});
+});
+</script>
+</div>
+<div id="toast"></div>
+<footer class="wrap">UPTRU 2.0 · local-first console · map data © OpenStreetMap contributors (ODbL) · upstream Penthera CLI optional, see THIRD_PARTY_NOTICES.md · POPIA: public business info only, audits for owner's benefit, no scraping, official APIs only · MIT License · docs/lead-sources.md · Built with Meta Muse Spark 1.3 / Muse Image 1.0 / Muse Voice · Uptrugime · Uptrugime.co.za · by Ntokozo Osborne Ntshingila</footer>
+</body>
+</html>
+
